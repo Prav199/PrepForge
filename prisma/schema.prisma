@@ -1,0 +1,256 @@
+// Prisma schema for PrepAI
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  password       String
+  name           String
+  role           String          @default("STUDENT") // STUDENT, ADMIN
+  college        String?
+  degree         String?
+  branch         String?
+  gradYear       Int?
+  streak         Int             @default(1)
+  lastActiveDate DateTime?       @default(now())
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  profile        Profile?
+  skills         UserSkill[]
+  resumes        Resume[]
+  dsaProgress    DSAProgress[]
+  interviews     Interview[]
+  applications   JobApplication[]
+  studyPlans     StudyPlan[]
+  notifications  Notification[]
+}
+
+model Profile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole        String?  @default("Software Engineer")
+  preferredDomain   String?  @default("Full Stack Development")
+  targetCompanies   String?  // JSON array or comma separated
+  preferredLocation String?  @default("Remote / Hybrid")
+  expectedPackage   String?  @default("12-18 LPA")
+  cgpa              Float?   @default(8.5)
+  backlogs          Int?     @default(0)
+  dsaExp            String?  @default("Intermediate")
+  problemsSolved    Int?     @default(45)
+  devExp            String?  @default("Intermediate")
+  projectsCount     Int?     @default(3)
+  internships       String?  @default("1 internship")
+  interviewExp      String?  @default("A few mock interviews")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model UserSkill {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  category    String   @default("Languages") // Languages, Frameworks, Databases, Cloud, Tools, Core CS
+  proficiency String   @default("Intermediate") // Beginner, Intermediate, Advanced
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+model Resume {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName           String
+  fileSize           Int?     @default(0)
+  rawText            String?
+  parsedData         String?  // JSON with extracted sections
+  overallScore       Int      @default(75)
+  atsScore           Int      @default(78)
+  technicalScore     Int      @default(74)
+  projectScore       Int      @default(80)
+  experienceScore    Int      @default(70)
+  impactScore        Int      @default(65)
+  formattingScore    Int      @default(85)
+  keywordScore       Int      @default(72)
+  completenessScore  Int      @default(80)
+  strengths          String?  // JSON array of strings
+  weaknesses         String?  // JSON array of strings
+  suggestions        String?  // JSON array of actionable suggestions
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Job {
+  id              String   @id @default(cuid())
+  title           String
+  company         String
+  location        String
+  salary          String
+  experience      String
+  description     String
+  requiredSkills  String   // JSON string array
+  preferredSkills String?  // JSON string array
+  category        String   @default("Full Stack")
+  responsibilities String? // JSON string array
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
+
+model JobApplication {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId          String?
+  company        String
+  position       String
+  jobUrl         String?
+  location       String?
+  salary         String?
+  appliedDate    DateTime  @default(now())
+  interviewDate  DateTime?
+  status         String    @default("SAVED") // SAVED, APPLIED, OA, TECHNICAL_INTERVIEW, HR_INTERVIEW, OFFER, REJECTED, WITHDRAWN
+  notes          String?
+  resumeVersion  String?
+  jobDescription String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model DSAProblem {
+  id               String        @id @default(cuid())
+  title            String
+  difficulty       String        @default("Medium") // Easy, Medium, Hard
+  topic            String        // Arrays, Strings, Linked Lists, Stacks, Queues, Hashing, Binary Search, Trees, BST, Heap, Graphs, Greedy, Backtracking, Dynamic Programming, Bit Manipulation
+  platform         String        @default("LeetCode")
+  url              String?
+  description      String
+  hints            String        // JSON array of 5-level progressive hints [Hint 1, Hint 2, Approach, Detailed Explanation, Solution]
+  approach         String?
+  complexity       String?       // Time & space complexity note
+  solution         String?       // Reference code solution
+  similarProblems  String?       // JSON array of titles or IDs
+  createdAt        DateTime      @default(now())
+  
+  progressRecords  DSAProgress[]
+}
+
+model DSAProgress {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId      String
+  problem        DSAProblem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  status         String      @default("NOT_STARTED") // NOT_STARTED, ATTEMPTED, SOLVED, NEEDS_REVISION
+  attemptCount   Int         @default(0)
+  timeTaken      Int         @default(0) // minutes
+  dateSolved     DateTime?
+  notes          String?
+  hintLevelUsed  Int         @default(0) // 0 to 5
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([userId, problemId])
+}
+
+model Interview {
+  id                    String             @id @default(cuid())
+  userId                String
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole            String
+  difficulty            String             @default("Intermediate") // Beginner, Intermediate, Advanced
+  type                  String             @default("TECHNICAL") // TECHNICAL, HR, BEHAVIORAL, MIXED, COMPANY
+  companyName           String?
+  overallScore          Int?
+  correctnessScore      Int?
+  clarityScore          Int?
+  depthScore            Int?
+  communicationScore    Int?
+  confidenceScore       Int?
+  structureScore        Int?
+  problemSolvingScore   Int?
+  strengths             String?            // JSON array of strings
+  weaknesses            String?            // JSON array of strings
+  recommendations       String?            // JSON array of suggestions
+  status                String             @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
+  createdAt             DateTime           @default(now())
+  completedAt           DateTime?
+  messages              InterviewMessage[]
+}
+
+model InterviewMessage {
+  id          String    @id @default(cuid())
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  role        String    // ASSISTANT, USER
+  content     String
+  evaluation  String?   // JSON feedback on user's answer
+  score       Int?
+  createdAt   DateTime  @default(now())
+}
+
+model StudyPlan {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole    String
+  targetCompany String?
+  weeklyHours   Int         @default(15)
+  targetDate    DateTime?
+  status        String      @default("ACTIVE") // ACTIVE, COMPLETED, ARCHIVED
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  tasks         StudyTask[]
+}
+
+model StudyTask {
+  id               String    @id @default(cuid())
+  studyPlanId      String
+  studyPlan        StudyPlan @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+  weekNumber       Int       @default(1)
+  dayNumber        Int?      @default(1)
+  category         String    @default("DSA") // DSA, DEV, CS_FUNDAMENTALS, INTERVIEW, RESUME
+  title            String
+  description      String?
+  status           String    @default("PENDING") // PENDING, COMPLETED, SKIPPED
+  difficultyRating Int?      // 1 to 5
+  notes            String?
+  completedAt      DateTime?
+}
+
+model Company {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  logo            String?
+  industry        String   @default("Technology")
+  description     String
+  commonRoles     String   // JSON array of roles
+  requiredSkills  String   // JSON array of skills
+  interviewRounds String   // JSON array of rounds
+  frequentTopics  String   // JSON array of topics
+  dsaDifficulty   String   @default("Medium-Hard")
+  prepResources   String   // JSON array of resource links
+  createdAt       DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO, SUCCESS, WARNING, ALERT
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}
