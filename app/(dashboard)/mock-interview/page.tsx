@@ -181,7 +181,7 @@ export default function MockInterviewPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
             AI Mock Interview Studio
-            <span className="rounded-full bg-purple-500/10 border border-purple-500/30 px-3 py-0.5 text-xs font-semibold text-purple-400">
+            <span className="rounded-full bg-blue-500/10 border border-blue-500/30 px-3 py-0.5 text-xs font-semibold text-blue-400">
               Live Multi-Turn
             </span>
           </h1>
@@ -198,7 +198,7 @@ export default function MockInterviewPage() {
           <div className="lg:col-span-2 rounded-2xl border border-slate-800 bg-[#0c1222] p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="border-b border-slate-800/80 pb-4">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-purple-400" />
+                <Sparkles className="h-5 w-5 text-blue-400" />
                 Configure New Mock Session
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -212,7 +212,7 @@ export default function MockInterviewPage() {
                 <select
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-purple-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-blue-500 focus:outline-none"
                 >
                   <option value="Software Engineer">Software Engineer (General SDE)</option>
                   <option value="Backend Developer">Backend Developer (Node / PostgreSQL)</option>
@@ -228,7 +228,7 @@ export default function MockInterviewPage() {
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as any)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-purple-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-blue-500 focus:outline-none"
                 >
                   <option value="Beginner">Beginner (Foundations & Core CS)</option>
                   <option value="Intermediate">Intermediate (Industry Standard)</option>
@@ -241,7 +241,7 @@ export default function MockInterviewPage() {
                 <select
                   value={interviewType}
                   onChange={(e) => setInterviewType(e.target.value as any)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-purple-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-blue-500 focus:outline-none"
                 >
                   <option value="TECHNICAL">Technical & Problem Solving</option>
                   <option value="HR">HR & Culture Fit</option>
@@ -258,19 +258,19 @@ export default function MockInterviewPage() {
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Google, Amazon, Microsoft, TCS..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-purple-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-purple-500/20 bg-purple-950/20 p-4 text-xs text-purple-200 leading-relaxed">
+            <div className="rounded-xl border border-blue-500/20 bg-blue-950/20 p-4 text-xs text-blue-200 leading-relaxed">
               <strong>Interactive Multi-Turn Simulation:</strong> The AI Interviewer will evaluate every response on correctness, depth, and communication, and will ask intelligent follow-up questions just like a human interviewer.
             </div>
 
             <button
               onClick={handleStartInterview}
               disabled={isStarting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:opacity-95 active:scale-95 disabled:opacity-50 transition-all"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 hover:opacity-95 active:scale-95 disabled:opacity-50 transition-all"
             >
               {isStarting ? 'Starting Session...' : 'Enter AI Interview Room'} <Play className="h-4 w-4" />
             </button>
@@ -296,11 +296,11 @@ export default function MockInterviewPage() {
                         setActiveInterview(inv);
                       }
                     }}
-                    className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 transition-all hover:border-purple-500/40"
+                    className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 transition-all hover:border-blue-500/40"
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold text-white truncate">{inv.targetRole}</span>
-                      <span className="text-xs font-extrabold text-purple-400">
+                      <span className="text-xs font-extrabold text-blue-400">
                         {inv.overallScore ? `${inv.overallScore}%` : 'In Progress'}
                       </span>
                     </div>
@@ -320,13 +320,13 @@ export default function MockInterviewPage() {
           {/* Room Header */}
           <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/80 px-6 py-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 border border-purple-500/30">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
                 <Mic className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   {activeInterview.targetRole} Mock Round
-                  <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-semibold text-purple-300">
+                  <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-semibold text-blue-300">
                     {activeInterview.difficulty}
                   </span>
                 </h3>
@@ -350,7 +350,7 @@ export default function MockInterviewPage() {
               if (msg.evaluation) {
                 try {
                   parsedEval = JSON.parse(msg.evaluation);
-                } catch {}
+                } catch { }
               }
 
               return (
@@ -362,7 +362,7 @@ export default function MockInterviewPage() {
                     )}
                   >
                     {msg.role === 'ASSISTANT' && (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-400">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400">
                         <Bot className="h-4 w-4" />
                       </div>
                     )}
@@ -371,7 +371,7 @@ export default function MockInterviewPage() {
                       className={cn(
                         'max-w-[80%] rounded-2xl p-4 shadow-sm leading-relaxed whitespace-pre-wrap',
                         msg.role === 'USER'
-                          ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-none font-sans'
+                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-br-none font-sans'
                           : 'bg-slate-900/90 border border-slate-800 text-slate-200 rounded-bl-none'
                       )}
                     >
@@ -401,13 +401,13 @@ export default function MockInterviewPage() {
 
             {isSending && (
               <div className="flex gap-3 text-xs sm:text-sm">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-600/20 text-purple-400">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/20 text-blue-400">
                   <Bot className="h-4 w-4" />
                 </div>
                 <div className="rounded-2xl rounded-bl-none border border-slate-800 bg-slate-900 p-4 text-slate-400 flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-purple-400 animate-bounce" />
-                  <span className="h-2 w-2 rounded-full bg-purple-400 animate-bounce [animation-delay:0.2s]" />
-                  <span className="h-2 w-2 rounded-full bg-purple-400 animate-bounce [animation-delay:0.4s]" />
+                  <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce" />
+                  <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.2s]" />
+                  <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.4s]" />
                   <span className="text-xs ml-1">Interviewer is evaluating your response...</span>
                 </div>
               </div>
@@ -437,7 +437,7 @@ export default function MockInterviewPage() {
                 value={userAnswer}
                 onChange={(e) => setUserAnswer(e.target.value)}
                 placeholder="Type or speak your answer here (e.g. explain your architecture, algorithm complexity, STAR story)..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none resize-none"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none resize-none"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
@@ -449,7 +449,7 @@ export default function MockInterviewPage() {
               <button
                 type="submit"
                 disabled={isSending || !userAnswer.trim()}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-500/20 hover:bg-purple-500 active:scale-95 disabled:opacity-40 transition-all"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20 hover:bg-blue-500 active:scale-95 disabled:opacity-40 transition-all"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -459,10 +459,10 @@ export default function MockInterviewPage() {
       ) : (
         /* Final Comprehensive Evaluation Report (Spec Section 20) */
         finalReport && (
-          <div className="rounded-2xl border border-purple-500/30 bg-[#0c1222] p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="rounded-2xl border border-blue-500/30 bg-[#0c1222] p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
               <div>
-                <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">
+                <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">
                   Mock Interview Evaluation Report
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
@@ -474,8 +474,8 @@ export default function MockInterviewPage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="rounded-2xl border border-purple-500/30 bg-purple-950/40 p-4 text-center">
-                  <span className="text-[10px] font-bold uppercase text-purple-400 block">Overall Score</span>
+                <div className="rounded-2xl border border-blue-500/30 bg-blue-950/40 p-4 text-center">
+                  <span className="text-[10px] font-bold uppercase text-blue-400 block">Overall Score</span>
                   <span className="text-3xl font-black text-white">{finalReport.overallScore}/100</span>
                 </div>
                 <button
@@ -575,7 +575,7 @@ export default function MockInterviewPage() {
                   setActiveInterview(null);
                   setFinalReport(null);
                 }}
-                className="rounded-xl bg-purple-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-purple-500"
+                className="rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500"
               >
                 Start Another Mock Round
               </button>

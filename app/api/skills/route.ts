@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { calculateJobMatch } from '@/lib/scoring/job-matching';
+import { getZodErrorMessage } from '@/lib/utils';
 
 const SkillSchema = z.object({
   name: z.string().min(1, 'Skill name is required'),
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, skill: userSkill });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: err.errors[0]?.message }, { status: 400 });
+      return NextResponse.json({ success: false, error: getZodErrorMessage(err) }, { status: 400 });
     }
     return NextResponse.json({ success: false, error: 'Failed to save skill.' }, { status: 500 });
   }

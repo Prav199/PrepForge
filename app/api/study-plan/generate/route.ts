@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { AIService } from '@/lib/ai/provider';
+import { getZodErrorMessage } from '@/lib/utils';
 
 const GeneratePlanSchema = z.object({
   targetRole: z.string(),
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: err.errors[0]?.message }, { status: 400 });
+      return NextResponse.json({ success: false, error: getZodErrorMessage(err) }, { status: 400 });
     }
     console.error('Study plan generation error:', err);
     return NextResponse.json({ success: false, error: 'Failed to generate study roadmap.' }, { status: 500 });

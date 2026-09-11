@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { getZodErrorMessage } from '@/lib/utils';
 
 const UpdateAppSchema = z.object({
   company: z.string().optional(),
@@ -70,7 +71,7 @@ export async function PUT(
     return NextResponse.json({ success: true, application: updated });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: err.errors[0]?.message }, { status: 400 });
+      return NextResponse.json({ success: false, error: getZodErrorMessage(err) }, { status: 400 });
     }
     console.error('Update application error:', err);
     return NextResponse.json({ success: false, error: 'Failed to update application.' }, { status: 500 });

@@ -4,6 +4,7 @@ import { requireAuth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { AIService } from '@/lib/ai/provider';
 import { calculatePlacementReadiness } from '@/lib/scoring/readiness';
+import { getZodErrorMessage } from '@/lib/utils';
 
 const ChatSchema = z.object({
   message: z.string().min(1, 'Message cannot be empty'),
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: err.errors[0]?.message }, { status: 400 });
+      return NextResponse.json({ success: false, error: getZodErrorMessage(err) }, { status: 400 });
     }
     console.error('AI Chat error:', err);
     return NextResponse.json({ success: false, error: 'Failed to generate AI response.' }, { status: 500 });

@@ -38,47 +38,47 @@ export default function LandingPage() {
       title: 'Deterministic Readiness Score',
       desc: 'No random AI guesses. A transparent 7-factor formula spanning DSA (25%), Tech Skills (20%), Resume (15%), Projects (15%), and Interview Performance.',
       icon: TrendingUp,
-      color: 'from-blue-500 to-cyan-500',
+      color: 'from-blue-600 to-indigo-600',
     },
     {
       title: 'AI Resume Analyzer',
       desc: 'Instant 8-factor ATS scoring with concrete rewrite suggestions and automated Resume-to-Job matching.',
       icon: FileText,
-      color: 'from-purple-500 to-indigo-500',
+      color: 'from-blue-500 to-cyan-600',
     },
     {
-      title: 'DSA Progress Tracker & Coach',
-      desc: '15+ categories with 5-tier progressive hint reveal (Hint 1 -> Hint 2 -> Approach -> Detailed Explanation -> Solution).',
+      title: 'DSA Practice & In-Browser IDE',
+      desc: '30+ curated questions with 5-tier progressive hint reveal and in-browser multi-language compiler.',
       icon: Code2,
-      color: 'from-emerald-500 to-teal-500',
+      color: 'from-emerald-600 to-teal-600',
     },
     {
       title: 'AI Mock Interview Simulator',
       desc: 'Interactive multi-turn technical & behavioral rounds with real-time feedback, follow-up questions, and comprehensive reports.',
       icon: Mic,
-      color: 'from-amber-500 to-orange-500',
+      color: 'from-indigo-600 to-blue-600',
     },
     {
       title: 'Adaptive Study Roadmap',
       desc: 'Dynamic week-by-week tasks that adapt based on your completion velocity, weak areas, and target placement date.',
       icon: Calendar,
-      color: 'from-pink-500 to-rose-500',
+      color: 'from-slate-700 to-slate-800',
     },
     {
       title: 'Kanban Application Tracker',
       desc: 'Track opportunities from Saved to Offer with conversion funnel analytics, interview dates, and company prep guides.',
       icon: Briefcase,
-      color: 'from-indigo-500 to-blue-500',
+      color: 'from-blue-700 to-indigo-800',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#080c16] text-slate-100 selection:bg-blue-600 selection:text-white">
       {/* Top Navbar */}
-      <nav className="fixed top-0 z-50 w-full border-b border-slate-800/80 bg-[#0c1222]/80 backdrop-blur-md">
+      <nav className="fixed top-0 z-50 w-full border-b border-slate-800/80 bg-[#0d121f]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 shadow-md shadow-blue-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 shadow-md shadow-blue-500/20">
               <Sparkles className="h-5 w-5 text-white" />
             </div>
             <span className="text-xl font-bold tracking-tight text-white">
