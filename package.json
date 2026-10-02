@@ -41,4 +41,8 @@
     "tsx": "^4.23.13",
     "typescript": "^5"
   }
+  "scripts": {
+  "postinstall": "prisma generate",
+  "build": "prisma generate && next build"
+}
 }
