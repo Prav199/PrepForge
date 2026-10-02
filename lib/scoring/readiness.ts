@@ -1,4 +1,5 @@
 import { db } from '../db';
+import type { DSAProgress, UserSkill, Interview } from '@prisma/client';
 
 export interface ScoreWeightConfig {
   dsaWeight: number; // default 0.25
@@ -64,8 +65,8 @@ export async function calculatePlacementReadiness(
 
   // 1. DSA Score (25%)
   // Based on number of solved problems, difficulty distribution, and revision backlog
-  const solvedProblems = user.dsaProgress.filter((p) => p.status === 'SOLVED');
-  const needsRevision = user.dsaProgress.filter((p) => p.status === 'NEEDS_REVISION');
+  const solvedProblems = user.dsaProgress.filter((p: DSAProgress) => p.status === 'SOLVED');
+  const needsRevision = user.dsaProgress.filter((p: DSAProgress) => p.status === 'NEEDS_REVISION');
   const totalSolvedCount = Math.max(solvedProblems.length, user.profile?.problemsSolved || 0);
 
   // Target baseline: 100+ problems for optimal placement readiness
@@ -77,7 +78,7 @@ export async function calculatePlacementReadiness(
   // Based on number of skills, advanced proficiencies, and verified skills
   const skills = user.skills;
   let skillPoints = 0;
-  skills.forEach((s) => {
+  skills.forEach((s: UserSkill) => {
     if (s.proficiency === 'Advanced') skillPoints += 15;
     else if (s.proficiency === 'Intermediate') skillPoints += 10;
     else skillPoints += 5;
@@ -102,7 +103,7 @@ export async function calculatePlacementReadiness(
   let interviewScore = 50; // default baseline
   if (completedInterviews.length > 0) {
     const avgInterviewScore =
-      completedInterviews.reduce((acc, curr) => acc + (curr.overallScore || 70), 0) /
+      completedInterviews.reduce((acc: number, curr: Interview) => acc + (curr.overallScore || 70), 0) /
       completedInterviews.length;
     interviewScore = Math.round(avgInterviewScore);
   }
@@ -156,7 +157,7 @@ export async function calculatePlacementReadiness(
       score: techSkillsScore,
       weight: weights.techSkillsWeight,
       weightedScore: Math.round(techWeighted * 10) / 10,
-      details: `${skills.length} tracked skills (${skills.filter((s) => s.proficiency === 'Advanced').length} advanced).`,
+      details: `${skills.length} tracked skills (${skills.filter((s: UserSkill) => s.proficiency === 'Advanced').length} advanced).`,
       status: getStatus(techSkillsScore),
     },
     resume: {

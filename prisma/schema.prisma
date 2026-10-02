@@ -141,6 +141,7 @@ model DSAProblem {
   complexity       String?       // Time & space complexity note
   solution         String?       // Reference code solution
   similarProblems  String?       // JSON array of titles or IDs
+  testCases        String?       // JSON array of test cases
   createdAt        DateTime      @default(now())
   
   progressRecords  DSAProgress[]
