@@ -5,8 +5,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -32,6 +33,8 @@ model User {
   applications   JobApplication[]
   studyPlans     StudyPlan[]
   notifications  Notification[]
+
+  @@index([role])
 }
 
 model Profile {
@@ -66,6 +69,8 @@ model UserSkill {
   createdAt   DateTime @default(now())
 
   @@unique([userId, name])
+  @@index([userId])
+  @@index([category])
 }
 
 model Resume {
@@ -90,6 +95,8 @@ model Resume {
   suggestions        String?  // JSON array of actionable suggestions
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model Job {
@@ -126,6 +133,10 @@ model JobApplication {
   jobDescription String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([userId, status])
 }
 
 model DSAProblem {
@@ -145,6 +156,10 @@ model DSAProblem {
   createdAt        DateTime      @default(now())
   
   progressRecords  DSAProgress[]
+
+  @@index([topic])
+  @@index([difficulty])
+  @@index([topic, difficulty])
 }
 
 model DSAProgress {
@@ -162,6 +177,9 @@ model DSAProgress {
   updatedAt      DateTime    @updatedAt
 
   @@unique([userId, problemId])
+  @@index([userId])
+  @@index([problemId])
+  @@index([userId, status])
 }
 
 model Interview {
@@ -187,6 +205,9 @@ model Interview {
   createdAt             DateTime           @default(now())
   completedAt           DateTime?
   messages              InterviewMessage[]
+
+  @@index([userId])
+  @@index([status])
 }
 
 model InterviewMessage {
@@ -198,6 +219,8 @@ model InterviewMessage {
   evaluation  String?   // JSON feedback on user's answer
   score       Int?
   createdAt   DateTime  @default(now())
+
+  @@index([interviewId])
 }
 
 model StudyPlan {
@@ -212,6 +235,9 @@ model StudyPlan {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   tasks         StudyTask[]
+
+  @@index([userId])
+  @@index([userId, status])
 }
 
 model StudyTask {
@@ -227,6 +253,9 @@ model StudyTask {
   difficultyRating Int?      // 1 to 5
   notes            String?
   completedAt      DateTime?
+
+  @@index([studyPlanId])
+  @@index([status])
 }
 
 model Company {
@@ -254,4 +283,7 @@ model Notification {
   isRead    Boolean  @default(false)
   link      String?
   createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, isRead])
 }

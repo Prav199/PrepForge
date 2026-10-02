@@ -6,28 +6,14 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seeding for PrepAI...');
 
-  // Clean existing data
-  await prisma.notification.deleteMany();
-  await prisma.studyTask.deleteMany();
-  await prisma.studyPlan.deleteMany();
-  await prisma.interviewMessage.deleteMany();
-  await prisma.interview.deleteMany();
-  await prisma.dSAProgress.deleteMany();
-  await prisma.dSAProblem.deleteMany();
-  await prisma.jobApplication.deleteMany();
-  await prisma.job.deleteMany();
-  await prisma.resume.deleteMany();
-  await prisma.userSkill.deleteMany();
-  await prisma.profile.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.company.deleteMany();
-
   const passwordHash = await bcrypt.hash('Student123!', 10);
   const adminPasswordHash = await bcrypt.hash('Admin123!', 10);
 
-  // 1. Create Student User
-  const student = await prisma.user.create({
-    data: {
+  // 1. Create Student User (Safe upsert)
+  const student = await prisma.user.upsert({
+    where: { email: 'student@prepai.dev' },
+    update: {},
+    create: {
       email: 'student@prepai.dev',
       password: passwordHash,
       name: 'Praveen Kumar',
@@ -41,9 +27,11 @@ async function main() {
     },
   });
 
-  // 2. Create Admin User
-  const admin = await prisma.user.create({
-    data: {
+  // 2. Create Admin User (Safe upsert)
+  const _admin = await prisma.user.upsert({
+    where: { email: 'admin@prepai.dev' },
+    update: {},
+    create: {
       email: 'admin@prepai.dev',
       password: adminPasswordHash,
       name: 'Platform Admin',
@@ -57,8 +45,10 @@ async function main() {
   });
 
   // 3. Create Profile for Student
-  await prisma.profile.create({
-    data: {
+  await prisma.profile.upsert({
+    where: { userId: student.id },
+    update: {},
+    create: {
       userId: student.id,
       targetRole: 'Backend Developer',
       preferredDomain: 'Distributed Systems & Cloud',
@@ -95,8 +85,15 @@ async function main() {
   ];
 
   for (const s of skillsData) {
-    await prisma.userSkill.create({
-      data: {
+    await prisma.userSkill.upsert({
+      where: {
+        userId_name: {
+          userId: student.id,
+          name: s.name,
+        },
+      },
+      update: {},
+      create: {
         userId: student.id,
         name: s.name,
         category: s.category,
@@ -107,7 +104,12 @@ async function main() {
   }
 
   // 5. Create Resume & Analysis for Student
-  await prisma.resume.create({
+  const existingResume = await prisma.resume.findFirst({
+    where: { userId: student.id },
+  });
+
+  if (!existingResume) {
+    await prisma.resume.create({
     data: {
       userId: student.id,
       fileName: 'Praveen_Kumar_Resume_2026.pdf',
@@ -151,6 +153,7 @@ async function main() {
       ])
     }
   });
+  }
 
   // 6. Create Curated DSA Problems
   const dsaProblemsData = [
@@ -647,12 +650,24 @@ async function main() {
   ];
 
   for (const prob of dsaProblemsData) {
-    const createdProblem = await prisma.dSAProblem.create({ data: prob });
+    let createdProblem = await prisma.dSAProblem.findFirst({
+      where: { title: prob.title },
+    });
+    if (!createdProblem) {
+      createdProblem = await prisma.dSAProblem.create({ data: prob });
+    }
 
     // Add progress status for student for some problems
     if (prob.title === 'Two Sum' || prob.title === 'Best Time to Buy and Sell Stock' || prob.title === 'Reverse Linked List' || prob.title === 'Climbing Stairs') {
-      await prisma.dSAProgress.create({
-        data: {
+      await prisma.dSAProgress.upsert({
+        where: {
+          userId_problemId: {
+            userId: student.id,
+            problemId: createdProblem.id,
+          },
+        },
+        update: {},
+        create: {
           userId: student.id,
           problemId: createdProblem.id,
           status: 'SOLVED',
@@ -661,11 +676,18 @@ async function main() {
           dateSolved: new Date(),
           notes: 'Solved with optimal one-pass hash map / greedy pointers.',
           hintLevelUsed: 1,
-        }
+        },
       });
     } else if (prob.title === 'Number of Islands' || prob.title === 'Coin Change') {
-      await prisma.dSAProgress.create({
-        data: {
+      await prisma.dSAProgress.upsert({
+        where: {
+          userId_problemId: {
+            userId: student.id,
+            problemId: createdProblem.id,
+          },
+        },
+        update: {},
+        create: {
           userId: student.id,
           problemId: createdProblem.id,
           status: 'NEEDS_REVISION',
@@ -674,7 +696,7 @@ async function main() {
           dateSolved: new Date(Date.now() - 86400000 * 3),
           notes: 'Revisit graph boundary conditions & DP base cases.',
           hintLevelUsed: 3,
-        }
+        },
       });
     }
   }
@@ -745,7 +767,11 @@ async function main() {
   ];
 
   for (const comp of companiesData) {
-    await prisma.company.create({ data: comp });
+    await prisma.company.upsert({
+      where: { name: comp.name },
+      update: {},
+      create: comp,
+    });
   }
 
   // 8. Create Curated Jobs
@@ -801,7 +827,12 @@ async function main() {
   ];
 
   for (const j of jobsData) {
-    await prisma.job.create({ data: j });
+    const existingJob = await prisma.job.findFirst({
+      where: { title: j.title, company: j.company },
+    });
+    if (!existingJob) {
+      await prisma.job.create({ data: j });
+    }
   }
 
   // 9. Create Job Applications for Student in various Kanban columns
@@ -877,174 +908,191 @@ async function main() {
   ];
 
   for (const app of studentApplications) {
-    await prisma.jobApplication.create({ data: app });
+    const existingApp = await prisma.jobApplication.findFirst({
+      where: { userId: student.id, company: app.company, position: app.position },
+    });
+    if (!existingApp) {
+      await prisma.jobApplication.create({ data: app });
+    }
   }
 
   // 10. Create Study Plan & Tasks for Student
-  const studyPlan = await prisma.studyPlan.create({
-    data: {
-      userId: student.id,
-      targetRole: 'Backend Developer',
-      targetCompany: 'Google & Amazon',
-      weeklyHours: 18,
-      targetDate: new Date(Date.now() + 86400000 * 60), // 60 days
-      status: 'ACTIVE'
-    }
+  let studyPlan = await prisma.studyPlan.findFirst({
+    where: { userId: student.id },
   });
 
-  const studyTasksData = [
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 1,
-      dayNumber: 1,
-      category: 'DSA',
-      title: 'Solve 2 Graph Problems (BFS & DFS Traversal)',
-      description: 'Practice Number of Islands and Rotting Oranges on LeetCode.',
-      status: 'COMPLETED',
-      difficultyRating: 3,
-      notes: 'Mastered grid boundary checks and visited matrix marking.',
-      completedAt: new Date(Date.now() - 86400000 * 2)
-    },
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 1,
-      dayNumber: 2,
-      category: 'DEV',
-      title: 'Implement Redis Caching in REST API Project',
-      description: 'Add cache-aside pattern with TTL expiration for user profile queries.',
-      status: 'COMPLETED',
-      difficultyRating: 2,
-      notes: 'Integrated ioredis with fallback to PostgreSQL queries.',
-      completedAt: new Date(Date.now() - 86400000 * 1)
-    },
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 1,
-      dayNumber: 3,
-      category: 'CS_FUNDAMENTALS',
-      title: 'Revise DBMS Indexing & B-Trees vs Hash Indexes',
-      description: 'Study clustered vs non-clustered indexes and EXPLAIN ANALYZE query plans.',
-      status: 'PENDING',
-      difficultyRating: null,
-      notes: null,
-      completedAt: null
-    },
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 1,
-      dayNumber: 4,
-      category: 'INTERVIEW',
-      title: 'Complete 1 AI Mock Interview (Backend & Concurrency)',
-      description: 'Take a 20-minute simulated technical interview in PrepAI.',
-      status: 'PENDING',
-      difficultyRating: null,
-      notes: null,
-      completedAt: null
-    },
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 1,
-      dayNumber: 5,
-      category: 'RESUME',
-      title: 'Add Quantified Throughput Metrics to E-Commerce Project',
-      description: 'Update project bullet points with stress-tested 1000+ RPS latency numbers.',
-      status: 'PENDING',
-      difficultyRating: null,
-      notes: null,
-      completedAt: null
-    },
-    {
-      studyPlanId: studyPlan.id,
-      weekNumber: 2,
-      dayNumber: 1,
-      category: 'DSA',
-      title: 'Dynamic Programming: 0/1 Knapsack & Subset Sum',
-      description: 'Solve Coin Change and Partition Equal Subset Sum.',
-      status: 'PENDING',
-      difficultyRating: null,
-      notes: null,
-      completedAt: null
-    }
-  ];
+  if (!studyPlan) {
+    studyPlan = await prisma.studyPlan.create({
+      data: {
+        userId: student.id,
+        targetRole: 'Backend Developer',
+        targetCompany: 'Google & Amazon',
+        weeklyHours: 18,
+        targetDate: new Date(Date.now() + 86400000 * 60), // 60 days
+        status: 'ACTIVE'
+      }
+    });
 
-  for (const t of studyTasksData) {
-    await prisma.studyTask.create({ data: t });
+    const studyTasksData = [
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 1,
+        dayNumber: 1,
+        category: 'DSA',
+        title: 'Solve 2 Graph Problems (BFS & DFS Traversal)',
+        description: 'Practice Number of Islands and Rotting Oranges on LeetCode.',
+        status: 'COMPLETED',
+        difficultyRating: 3,
+        notes: 'Mastered grid boundary checks and visited matrix marking.',
+        completedAt: new Date(Date.now() - 86400000 * 2)
+      },
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 1,
+        dayNumber: 2,
+        category: 'DEV',
+        title: 'Implement Redis Caching in REST API Project',
+        description: 'Add cache-aside pattern with TTL expiration for user profile queries.',
+        status: 'COMPLETED',
+        difficultyRating: 2,
+        notes: 'Integrated ioredis with fallback to PostgreSQL queries.',
+        completedAt: new Date(Date.now() - 86400000 * 1)
+      },
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 1,
+        dayNumber: 3,
+        category: 'CS_FUNDAMENTALS',
+        title: 'Revise DBMS Indexing & B-Trees vs Hash Indexes',
+        description: 'Study clustered vs non-clustered indexes and EXPLAIN ANALYZE query plans.',
+        status: 'PENDING',
+        difficultyRating: null,
+        notes: null,
+        completedAt: null
+      },
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 1,
+        dayNumber: 4,
+        category: 'INTERVIEW',
+        title: 'Complete 1 AI Mock Interview (Backend & Concurrency)',
+        description: 'Take a 20-minute simulated technical interview in PrepAI.',
+        status: 'PENDING',
+        difficultyRating: null,
+        notes: null,
+        completedAt: null
+      },
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 1,
+        dayNumber: 5,
+        category: 'RESUME',
+        title: 'Add Quantified Throughput Metrics to E-Commerce Project',
+        description: 'Update project bullet points with stress-tested 1000+ RPS latency numbers.',
+        status: 'PENDING',
+        difficultyRating: null,
+        notes: null,
+        completedAt: null
+      },
+      {
+        studyPlanId: studyPlan.id,
+        weekNumber: 2,
+        dayNumber: 1,
+        category: 'DSA',
+        title: 'Dynamic Programming: 0/1 Knapsack & Subset Sum',
+        description: 'Solve Coin Change and Partition Equal Subset Sum.',
+        status: 'PENDING',
+        difficultyRating: null,
+        notes: null,
+        completedAt: null
+      }
+    ];
+
+    for (const t of studyTasksData) {
+      await prisma.studyTask.create({ data: t });
+    }
   }
 
   // 11. Create Past Mock Interview for Student
-  const pastInterview = await prisma.interview.create({
-    data: {
-      userId: student.id,
-      targetRole: 'Backend Developer',
-      difficulty: 'Intermediate',
-      type: 'TECHNICAL',
-      companyName: 'Google',
-      overallScore: 78,
-      correctnessScore: 82,
-      clarityScore: 80,
-      depthScore: 75,
-      communicationScore: 78,
-      confidenceScore: 74,
-      structureScore: 80,
-      problemSolvingScore: 75,
-      strengths: JSON.stringify([
-        'Demonstrated strong knowledge of relational database indexing and schema normalization',
-        'Clear articulation of RESTful API status codes and idempotent endpoints',
-        'Quickly recognized Hash Map optimization for Two Sum'
-      ]),
-      weaknesses: JSON.stringify([
-        'Did not proactively discuss boundary edge cases (empty array, single element, integer overflow)',
-        'Omitted time and space complexity analysis until prompted',
-        'Needs deeper understanding of distributed consensus protocols (Raft/Paxos)'
-      ]),
-      recommendations: JSON.stringify([
-        'Always state Big-O Time and Space complexities before writing code.',
-        'Use the STAR framework when describing past project engineering trade-offs.',
-        'Practice live problem solving with continuous aloud thought explanation.'
-      ]),
-      status: 'COMPLETED',
-      completedAt: new Date(Date.now() - 86400000 * 2)
-    }
+  const existingInterview = await prisma.interview.findFirst({
+    where: { userId: student.id },
   });
 
-  await prisma.interviewMessage.createMany({
-    data: [
-      {
-        interviewId: pastInterview.id,
-        role: 'ASSISTANT',
-        content: 'Hello Praveen! Welcome to your technical interview for the Backend Developer role. Let us begin: Can you explain how database indexing works in PostgreSQL and when an index might degrade write performance?',
-        evaluation: null,
-        score: null
-      },
-      {
-        interviewId: pastInterview.id,
-        role: 'USER',
-        content: 'In PostgreSQL, indexes are typically B-Tree structures that allow O(log N) lookup rather than O(N) sequential scans. When you create an index on a column, the database creates a separate pointer structure. However, whenever you perform INSERT, UPDATE, or DELETE operations, the database must write to both the heap table and update every index, which introduces write amplification and I/O overhead.',
-        evaluation: JSON.stringify({
-          score: 85,
-          feedback: 'Excellent answer. You clearly identified B-Trees, logarithmic lookup, and the write amplification trade-off.'
-        }),
-        score: 85
-      },
-      {
-        interviewId: pastInterview.id,
-        role: 'ASSISTANT',
-        content: 'Great explanation. Now suppose we have a table with 50 million rows and we run a query filtering on both `user_id` and `created_at`. How would you design the index to optimize this query?',
-        evaluation: null,
-        score: null
-      },
-      {
-        interviewId: pastInterview.id,
-        role: 'USER',
-        content: 'I would create a composite index on `(user_id, created_at)`. Because equality filters should come first, indexing `user_id` first allows exact matching, and then `created_at` allows range scans or sorting without extra sort operations.',
-        evaluation: JSON.stringify({
-          score: 88,
-          feedback: 'Accurate and concise! Placing the equality column before the range/sort column in composite indexes is the optimal practice.'
-        }),
-        score: 88
+  if (!existingInterview) {
+    const pastInterview = await prisma.interview.create({
+      data: {
+        userId: student.id,
+        targetRole: 'Backend Developer',
+        difficulty: 'Intermediate',
+        type: 'TECHNICAL',
+        companyName: 'Google',
+        overallScore: 78,
+        correctnessScore: 82,
+        clarityScore: 80,
+        depthScore: 75,
+        communicationScore: 78,
+        confidenceScore: 74,
+        structureScore: 80,
+        problemSolvingScore: 75,
+        strengths: JSON.stringify([
+          'Demonstrated strong knowledge of relational database indexing and schema normalization',
+          'Clear articulation of RESTful API status codes and idempotent endpoints',
+          'Quickly recognized Hash Map optimization for Two Sum'
+        ]),
+        weaknesses: JSON.stringify([
+          'Did not proactively discuss boundary edge cases (empty array, single element, integer overflow)',
+          'Omitted time and space complexity analysis until prompted',
+          'Needs deeper understanding of distributed consensus protocols (Raft/Paxos)'
+        ]),
+        recommendations: JSON.stringify([
+          'Always state Big-O Time and Space complexities before writing code.',
+          'Use the STAR framework when describing past project engineering trade-offs.',
+          'Practice live problem solving with continuous aloud thought explanation.'
+        ]),
+        status: 'COMPLETED',
+        completedAt: new Date(Date.now() - 86400000 * 2)
       }
-    ]
-  });
+    });
+
+    await prisma.interviewMessage.createMany({
+      data: [
+        {
+          interviewId: pastInterview.id,
+          role: 'ASSISTANT',
+          content: 'Hello Praveen! Welcome to your technical interview for the Backend Developer role. Let us begin: Can you explain how database indexing works in PostgreSQL and when an index might degrade write performance?',
+          evaluation: null,
+          score: null
+        },
+        {
+          interviewId: pastInterview.id,
+          role: 'USER',
+          content: 'In PostgreSQL, indexes are typically B-Tree structures that allow O(log N) lookup rather than O(N) sequential scans. When you create an index on a column, the database creates a separate pointer structure. However, whenever you perform INSERT, UPDATE, or DELETE operations, the database must write to both the heap table and update every index, which introduces write amplification and I/O overhead.',
+          evaluation: JSON.stringify({
+            score: 85,
+            feedback: 'Excellent answer. You clearly identified B-Trees, logarithmic lookup, and the write amplification trade-off.'
+          }),
+          score: 85
+        },
+        {
+          interviewId: pastInterview.id,
+          role: 'ASSISTANT',
+          content: 'Great explanation. Now suppose we have a table with 50 million rows and we run a query filtering on both `user_id` and `created_at`. How would you design the index to optimize this query?',
+          evaluation: null,
+          score: null
+        },
+        {
+          interviewId: pastInterview.id,
+          role: 'USER',
+          content: 'I would create a composite index on `(user_id, created_at)`. Because equality filters should come first, indexing `user_id` first allows exact matching, and then `created_at` allows range scans or sorting without extra sort operations.',
+          evaluation: JSON.stringify({
+            score: 88,
+            feedback: 'Accurate and concise! Placing the equality column before the range/sort column in composite indexes is the optimal practice.'
+          }),
+          score: 88
+        }
+      ]
+    });
+  }
 
   // 12. Create Notifications for Student
   const notificationsData = [
@@ -1075,7 +1123,12 @@ async function main() {
   ];
 
   for (const n of notificationsData) {
-    await prisma.notification.create({ data: n });
+    const existingNotif = await prisma.notification.findFirst({
+      where: { userId: student.id, title: n.title },
+    });
+    if (!existingNotif) {
+      await prisma.notification.create({ data: n });
+    }
   }
 
   console.log('✅ Database seeded successfully with users, DSA problems, company profiles, jobs, applications, and study tasks!');
