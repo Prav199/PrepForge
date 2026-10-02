@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     if (problem.testCases) {
       try {
         testCases = JSON.parse(problem.testCases);
-      } catch {}
+      } catch { }
     }
 
     if (testCases.length === 0) {
@@ -69,7 +69,6 @@ export async function POST(req: NextRequest) {
     );
 
     return NextResponse.json({
-      success: true,
       ...executionResults,
     });
   } catch (err: any) {
